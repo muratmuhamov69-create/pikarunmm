@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pikarunmm // HACKING</title>
+    <style>
+        :root {
+            --bg: #04070a;
+            --card: rgba(10, 18, 24, 0.78);
+            --border: rgba(0, 255, 156, 0.22);
+            --neon: #00ff9c;
+            --neon-dim: rgba(0, 255, 156, 0.12);
+            --cyan: #00e5ff;
+            --danger: #ff4d6d;
+            --text: #e2e8f0;
+            --muted: #7f94a8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Consolas", "Courier New", monospace;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        #matrix-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.22;
+            pointer-events: none;
+        }
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 2px,
+                rgba(0, 0, 0, 0.18) 3px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(8, 14, 20, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 22px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .brand svg {
+            filter: drop-shadow(0 0 8px rgba(0, 255, 156, 0.55));
+        }
+        .brand-text {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #fff;
+        }
+        .brand-text span {
+            color: var(--neon);
+        }
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+        }
+        .status-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .back-link {
+            text-decoration: none;
+            font-size: 0.78rem;
+            color: var(--cyan);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(0, 229, 255, 0.06);
+        }
+        .clock {
+            font-size: 0.82rem;
+            color: var(--cyan);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(0, 229, 255, 0.06);
+        }
+        .badge {
+            font-size: 0.75rem;
+            color: var(--neon);
+            border: 1px solid var(--neon);
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: var(--neon-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--neon);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon);
+            animation: pulse 1.4s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--neon);
+            box-shadow: 0 0 24px rgba(0, 255, 156, 0.16);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 8px;
+        }
+        .card h2 {
+            font-size: 1rem;
+            color: var(--neon);
+            letter-spacing: 0.8px;
+        }
+        .tag {
+            font-size: 0.65rem;
+            color: var(--cyan);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .card p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+        textarea,
+        input[type="text"],
+        select {
+            width: 100%;
+            background: rgba(3, 6, 9, 0.85);
+            border: 1px solid rgba(0, 255, 156, 0.25);
+            color: var(--neon);
+            padding: 11px 12px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.88rem;
+            resize: vertical;
+        }
+        textarea:focus,
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 12px rgba(0, 255, 156, 0.22);
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+        }
+        button {
+            flex: 1;
+            background: var(--neon);
+            color: #02110b;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        button:hover {
+            box-shadow: 0 0 16px rgba(0, 255, 156, 0.5);
+            filter: brightness(1.08);
+        }
+        button.secondary {
+            background: transparent;
+            color: var(--neon);
+            border: 1px solid var(--neon);
+        }
+        button.copy-btn {
+            flex: 0 0 auto;
+            background: rgba(0, 229, 255, 0.12);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            padding: 6px 10px;
+            font-size: 0.72rem;
+            align-self: flex-end;
+        }
+        .output {
+            background: rgba(2, 5, 8, 0.9);
+            border: 1px dashed rgba(0, 255, 156, 0.35);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.8rem;
+            word-break: break-all;
+            color: #b4ffe1;
+            min-height: 54px;
+            line-height: 1.5;
+        }
+        .output.error-box {
+            border-color: rgba(255, 77, 109, 0.45);
+            color: #ff8fa3;
+        }
+        footer {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+        }
+        footer span {
+            color: var(--neon);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-bg"></canvas>
+    <div class="scanlines"></div>
+
+    <div class="container">
+        <header>
+            <div class="brand">
+                <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 4L56 14V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V14L32 4Z" stroke="#00ff9c" stroke-width="3" fill="#071216"/>
+                    <path d="M21 24L30 32L21 40" stroke="#00ff9c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="33" y1="40" x2="43" y2="40" stroke="#00e5ff" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <div class="brand-text">pikarun<span>mm</span> // HACKING</div>
+                    <div class="brand-sub">// MODULAR TOOLKIT PAGE (/hacking)</div>
+                </div>
+            </div>
+            <div class="status-area">
+                <a class="back-link" href="/">&lt;- ANA SAYFA</a>
+                <div class="clock" id="liveClock">00:00:00</div>
+                <div class="badge"><span class="pulse-dot"></span> SYSTEM ONLINE</div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2>&gt;_ HASH ÜRETİCİ</h2>
+                    <span class="tag">CRYPTO</span>
+                </div>
+                <p>Metni MD5, SHA-1 ve SHA-256 özetlerine dönüştür.</p>
+                <textarea id="hashInput" rows="3" placeholder="Metin gir..."></textarea>
+                <button onclick="runHash()">[ HESAPLA ]</button>
+                <div class="output" id="hashOutput">Sistem hazır. Veri bekleniyor...</div>
+                <button class="copy-btn" onclick="copyText('hashOutput', this)">Kopyala</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>&gt;_ BASE64 ENCODE/DECODE</h2>
+                    <span class="tag">CODEC</span>
+                </div>
+                <p>Veriyi Base64 formatına kodla veya geri çöz.</p>
+                <textarea id="b64Input" rows="3" placeholder="Metin veya Base64 gir..."></textarea>
+                <div class="btn-row">
+                    <button onclick="runBase64('encode')">ENCODE</button>
+                    <button class="secondary" onclick="runBase64('decode')">DECODE</button>
+                </div>
+                <div class="output" id="b64Output">Sistem hazır. Veri bekleniyor...</div>
+                <button class="copy-btn" onclick="copyText('b64Output', this)">Kopyala</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>&gt;_ PAROLA ANALİZİ</h2>
+                    <span class="tag">AUDIT</span>
+                </div>
+                <p>Şifrenin karmaşıklığını ve güvenlik seviyesini test et.</p>
+                <input type="text" id="pwdInput" placeholder="Test edilecek parola...">
+                <button onclick="checkPwd()">[ ANALİZ ET ]</button>
+                <div class="output" id="pwdOutput">Sistem hazır. Veri bekleniyor...</div>
+                <button class="copy-btn" onclick="copyText('pwdOutput', this)">Kopyala</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>&gt;_ NUMARA / ADRES SORGU</h2>
+                    <span class="tag">OSINT</span>
+                </div>
+                <p>Numara veya adres kaydı için hızlı arama yap.</p>
+                <select id="lookupType">
+                    <option value="phone">Telefon Numarası</option>
+                    <option value="address">Adres Kaydı</option>
+                </select>
+                <input type="text" id="lookupInput" placeholder="+90 5xx... veya açık adres gir...">
+                <button onclick="runLookupMock()">[ SORGULA ]</button>
+                <div class="output" id="lookupOutput">Sistem hazır. Sorgu bekleniyor...</div>
+                <button class="copy-btn" onclick="copyText('lookupOutput', this)">Kopyala</button>
+            </div>
+        </div>
+
+        <footer>
+            ROOT@<span>PIKARUNMM</span> // HACKING MODULE
+        </footer>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("liveClock").textContent = now.toLocaleTimeString("tr-TR");
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function copyText(id, btn) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const old = btn.textContent;
+                btn.textContent = "Kopyalandı!";
+                setTimeout(() => btn.textContent = old, 1200);
+            });
+        }
+
+        const canvas = document.getElementById("matrix-bg");
+        const ctx = canvas.getContext("2d");
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        const chars = "01PIKARUNMM#$%&*@<>";
+        const fontSize = 14;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(4, 7, 10, 0.08)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#00ff9c";
+            ctx.font = fontSize + "px Consolas, monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 45);
+
+        async function runHash() {
+            const text = document.getElementById("hashInput").value;
+            const out = document.getElementById("hashOutput");
+            const res = await fetch("/api/hash", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+            const data = await res.json();
+            if (data.error) {
+                out.textContent = "Hata: " + data.error;
+                return;
+            }
+            out.innerHTML = "<b>MD5:</b> " + data.md5 + "<br><br><b>SHA1:</b> " + data.sha1 + "<br><br><b>SHA256:</b> " + data.sha256;
+        }
+
+        async function runBase64(mode) {
+            const text = document.getElementById("b64Input").value;
+            const out = document.getElementById("b64Output");
+            const res = await fetch("/api/base64", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text, mode })
+            });
+            const data = await res.json();
+            out.textContent = data.error ? "Hata: " + data.error : data.result;
+        }
+
+        async function checkPwd() {
+            const password = document.getElementById("pwdInput").value;
+            const out = document.getElementById("pwdOutput");
+            const res = await fetch("/api/password-check", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password })
+            });
+            const data = await res.json();
+            let html = "<b>Seviye:</b> " + data.level + " (" + data.score + "/" + data.max_score + ")";
+            if (data.tips.length) {
+                html += "<br><br><b>Öneriler:</b><br>- " + data.tips.join("<br>- ");
+            }
+            out.innerHTML = html;
+        }
+
+        async function runLookupMock() {
+            const query = document.getElementById("lookupInput").value;
+            const type = document.getElementById("lookupType").value;
+            const out = document.getElementById("lookupOutput");
+
+            out.classList.remove("error-box");
+            out.textContent = "Kayıtlar taranıyor...";
+
+            await new Promise(resolve => setTimeout(resolve, 650));
+
+            const res = await fetch("/api/lookup-mock", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ query, type })
+            });
+            const data = await res.json();
+            out.classList.add("error-box");
+            out.innerHTML = "<b>SONUÇ:</b> Kayıt bulunamadı.<br><b>KOD:</b> " + data.code;
+        }
+    </script>
+</body>
+</html>
